@@ -5,6 +5,8 @@
 版本/日期：2026-12-23  
 许可：文字与自制图 CC BY-SA 4.0（见 `LICENSE-CC-BY-SA-4.0.txt`）；代码与脚本 AGPL-3.0-or-later（见各 skill 目录的 `LICENSE.txt`）；第三方原声等按原来源，见各 skill 说明。
 
+仓库：<https://gitee.com/ljyzp/skills> · <https://github.com/aiyinduiwoxiao/skills>
+
 个人使用的 skill 仓库。每个 skill 一个子目录：`SKILL.md` 是给 AI 执行的规则，`README.md` 是背景、出处和使用说明。
 
 ## 目录
