@@ -1,0 +1,117 @@
+<!--
+Copyright (C) 2026 刘俊彦（字镇朴）
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+本文件是 神镐（shengao）技能的一部分；源项目为 注意到.中国。
+
+本程序是自由软件：你可以再分发之和/或依照自由软件基金会发布的
+GNU Affero 通用公共许可证修改之，无论是版本 3 许可证，还是（按你的决定）
+任何以后版本。
+
+发布本程序是希望它能有用，但是并无保障；甚至连可销售和符合某个
+特定目的都不保证。请参看 GNU Affero 通用公共许可证，了解详情。
+
+你应该随程序获得一份 GNU Affero 通用公共许可证的复本。如果没有，请看
+本目录的 LICENSE.txt 或 <https://www.gnu.org/licenses/>。
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>神镐 · 原声</title>
+  <style>
+    :root { color-scheme: dark; --ink: #f3eee0; --dim: #9bb0a0; --yellow: #ffd449; --line: #2c4635; }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px;
+      color: var(--ink);
+      background-color: #0b130f;
+      background-image: repeating-linear-gradient(0deg, #122019 0 2px, transparent 2px 80px),
+        repeating-linear-gradient(90deg, #122019 0 2px, transparent 2px 80px);
+      font-family: 'Sarasa Mono SC', 'Noto Sans CJK SC', ui-monospace, monospace;
+    }
+    .card {
+      width: min(760px, 100%); padding: 32px; border: 3px solid var(--line);
+      background: #0b130fee; box-shadow: 12px 12px 0 #060a08;
+    }
+    .eyebrow { color: var(--yellow); font-size: 14px; letter-spacing: .16em; }
+    h1 { margin: 8px 0 20px; font-size: clamp(44px, 10vw, 96px); line-height: 1; letter-spacing: .06em; }
+    .quote { margin: 0 0 24px; color: var(--yellow); font-size: 24px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; }
+    button, input { font: inherit; }
+    button {
+      cursor: pointer; border: 0; background: var(--yellow); color: #10130c;
+      padding: 14px 20px; font-weight: 900;
+    }
+    button:hover { background: #fff0a8; }
+    input {
+      flex: 1 1 260px; min-width: 0; padding: 14px 16px; border: 2px solid var(--line);
+      background: #0f1b14; color: var(--ink);
+    }
+    .hint { margin: 14px 0 0; color: var(--dim); line-height: 1.7; font-size: 14px; }
+    audio { width: 100%; margin-top: 20px; }
+    .status { min-height: 1.5em; margin: 16px 0 0; color: var(--yellow); }
+    .rule { margin: 24px 0; border: 0; border-top: 2px solid var(--line); }
+    .quote-trigger { cursor: pointer; border: 0; background: transparent; color: var(--ink); padding: 0; }
+    a { color: var(--yellow); }
+    .grid { display: grid; gap: 12px; grid-template-columns: 1fr auto; }
+    @media (max-width: 520px) { .card { padding: 22px; } .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">SKILL TOY / 本地原声原型</div>
+    <h1>神镐</h1>
+    <p class="quote">“哎呀，我的神镐！”</p>
+    <p class="hint">点按钮，或输入一句原梗看能不能匹配。音频是本地文件，不是 DSH 插件。</p>
+    <div class="row">
+      <button id="play" type="button">▶ 播放原声</button>
+    </div>
+    <p class="hint">也可以直接点这句：<button class="quote-trigger" id="playPhrase" type="button">哇！哇！我的神镐！</button></p>
+    <hr class="rule">
+    <div class="grid">
+      <input id="said" type="text" placeholder="输入一句：哎呀，我的神镐！" autocomplete="off">
+      <button id="match" type="button">匹配</button>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <audio id="audio" controls preload="auto" src="./shengao-shout.mp3"></audio>
+    <p class="hint">原声摘自籽岷 2020-02-04《永恒的MC生存》第 16 期；仅作本地玩梗，公开使用、再分发需本人/团队同意。原视频：<a href="https://www.bilibili.com/video/BV1P7411W73f/" target="_blank" rel="noreferrer">BV1P7411W73f</a>。</p>
+  </main>
+  <script>
+    const TRIGGERS = [
+      '发前审一下', '审稿', '神镐', '哎呀，我的神镐', '哎呀我的神镐',
+      '哇！哇！我的神镐', '哇哇我的神镐', '我的神镐', '我镐爆了',
+      '你们懂我镐爆了的痛吗', '别让神镐爆了', '钛镐了'
+    ];
+    const audio = document.getElementById('audio');
+    const status = document.getElementById('status');
+    const normalize = (text) => text.replace(/[\s，。！？、；：,.!?;:"'“”‘’（）()\[\]【】《》<>—…-]+/g, '').toLowerCase();
+    const needles = TRIGGERS.map((text) => [text, normalize(text)]).sort((a, b) => b[1].length - a[1].length);
+    function hit(text) {
+      const value = normalize(text);
+      const found = needles.find(([, needle]) => needle && value.includes(needle));
+      return found ? found[0] : null;
+    }
+    async function play(label) {
+      try {
+        audio.currentTime = 0;
+        await audio.play();
+        status.textContent = label ? `命中：${label}` : '正在播放原声。';
+      } catch (error) {
+        status.textContent = `播放失败：${error.message || error}`;
+      }
+    }
+    document.getElementById('play').addEventListener('click', () => play(''));
+    document.getElementById('playPhrase').addEventListener('click', () => play('哇！哇！我的神镐！'));
+    document.getElementById('match').addEventListener('click', () => {
+      const value = document.getElementById('said').value;
+      const label = hit(value);
+      if (label) play(label); else status.textContent = '没匹配到神镐触发短语。';
+    });
+    document.getElementById('said').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') document.getElementById('match').click();
+    });
+  </script>
+</body>
+</html>
