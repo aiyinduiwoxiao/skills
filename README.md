@@ -22,3 +22,4 @@
 
 - 神镐的 `shengao-shout.mp3` 截自籽岷 2020-02-04《永恒的MC生存》第 16 期；仅作本地玩梗，公开使用或再分发前需本人/团队同意。
 
+<a href="https://github.com/deepseek-ai/deepseek-harness"><img src="assets/dsh-badge.png" alt="powered by dsh" width="121" height="20"></a>
